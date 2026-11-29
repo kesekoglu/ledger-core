@@ -159,5 +159,11 @@ public class AccountTests
         Assert.Equal(150m, account.Balance.Amount);
         Assert.True(set.Contains(account));
     }
+    [Fact]
+    public void Constructor_DefaultAccountId_ThrowsArgumentException()
+    {
+        var initialBalance = new Money(10m, "TRY");
+        Assert.Throws<ArgumentException>(() => new FakeAccount(initialBalance,default));
+    }
 
 }

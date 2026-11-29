@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Ledger.Domain
 {
-    public abstract class Account
+    public abstract class Account : IEquatable<Account>
     {
         public AccountId Id { get; }
         public Money Balance { get; protected set; }
@@ -25,7 +25,7 @@ namespace Ledger.Domain
                 return false;
             }
 
-            if (Id.Equals(account.Id))
+            if (Id == account.Id)
             {
                 return true;
             }
@@ -39,6 +39,7 @@ namespace Ledger.Domain
 
         public Account(Money initialBalance, AccountId id)
         {
+            if (id.Value <= 0) throw new ArgumentException("Id must be greater than 0");
             Balance = initialBalance;
             Id = id;
         }

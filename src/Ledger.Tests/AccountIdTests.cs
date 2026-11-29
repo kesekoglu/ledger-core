@@ -15,5 +15,32 @@ namespace Ledger.Tests
         {
             Assert.Throws<ArgumentException>(() => new AccountId(0));
         }
+        [Fact]
+        public void EqualityOperator_SameValue_ReturnsTrue()
+        {
+            var a = new AccountId(1);
+            var b = new AccountId(1);
+
+            Assert.True(a == b);
+        }
+
+        [Fact]
+        public void InequalityOperator_DifferentValue_ReturnsTrue()
+        {
+            var a = new AccountId(1);
+            var b = new AccountId(2);
+
+            Assert.True(a != b);
+        }
+
+        [Fact]
+        public void GetHashCode_SameValue_ReturnsSameHash()
+        {
+            var a = new AccountId(1);
+            var b = new AccountId(1);
+
+            Assert.Equal(a.GetHashCode(), b.GetHashCode());
+        }
+
     }
 }
