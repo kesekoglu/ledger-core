@@ -39,6 +39,7 @@ namespace Ledger.Domain
 
         public Account(Money initialBalance, AccountId id)
         {
+            if (id.Value <= 0) throw new ArgumentException("Id must be greater than 0");
             Balance = initialBalance;
             Id = id;
         }
