@@ -8,6 +8,6 @@ namespace Ledger.Domain
     {
         void AddAccount(Account account);
 
-        Account GetById(int id);
+        Account GetById(AccountId id);
     }
 }

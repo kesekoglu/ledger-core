@@ -12,7 +12,7 @@ public class AccountTests
         var depositAmount = new Money(50m, "TRY");
         var expectedBalance = new Money(150m, "TRY");
 
-        var account = new CurrentAccount(initialBalance, 1);
+        var account = new CurrentAccount(initialBalance, new AccountId(1));
 
         account.Deposit(depositAmount);
 
@@ -26,7 +26,7 @@ public class AccountTests
         var withdrawAmount = new Money(30m, "TRY");
         var expectedBalance = new Money(70m, "TRY");
 
-        var account = new CurrentAccount(initialBalance, 1);
+        var account = new CurrentAccount(initialBalance, new AccountId(1));
 
         account.Withdraw(withdrawAmount);
 
@@ -39,7 +39,7 @@ public class AccountTests
         var initialBalance = new Money(50m, "TRY");
         var withdrawAmount = new Money(100m, "TRY");
 
-        var account = new CurrentAccount(initialBalance, 1);
+        var account = new CurrentAccount(initialBalance, new AccountId(1));
 
         var ex = Assert.Throws<ArgumentException>(() => account.Withdraw(withdrawAmount));
 
@@ -52,7 +52,7 @@ public class AccountTests
         var initialBalance = new Money(100m, "TRY");
         var depositAmount = new Money(50m, "USD");
 
-        var account = new CurrentAccount(initialBalance, 1);
+        var account = new CurrentAccount(initialBalance, new AccountId(1));
 
         var ex = Assert.Throws<CurrencyMismatchException>(() => account.Deposit(depositAmount));
 
@@ -66,7 +66,7 @@ public class AccountTests
         var withdrawAmount = new Money(100m, "TRY");
         var expectedBalance = new Money(0m, "TRY");
 
-        var account = new CurrentAccount(initialBalance, 1);
+        var account = new CurrentAccount(initialBalance, new AccountId(1));
 
         account.Withdraw(withdrawAmount);
 
@@ -85,7 +85,7 @@ public class AccountTests
 
         var todayClock = new FakeClock(today);
 
-        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, 1);
+        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, new AccountId(1));
 
         account.Withdraw(withdrawAmount);
 
@@ -103,7 +103,7 @@ public class AccountTests
 
         var todayClock = new FakeClock(today);
 
-        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, 1);
+        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, new AccountId(1));
 
         var ex = Assert.Throws<ArgumentException>(() => account.Withdraw(withdrawAmount));
 
@@ -123,7 +123,7 @@ public class AccountTests
 
         var todayClock = new FakeClock(today);
 
-        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, 1);
+        var account = new FixedDepositAccount(initialBalance, maturityDate, todayClock, new AccountId(1));
 
         account.Withdraw(withdrawAmount);
 
@@ -133,8 +133,8 @@ public class AccountTests
     [Fact]
     public void Equals_SameIdDifferentBalance_ReturnsTrue()
     {
-        var before = new FakeAccount(new Money(100m, "TRY"), 1);
-        var after = new FakeAccount(new Money(500m, "TRY"), 1);
+        var before = new FakeAccount(new Money(100m, "TRY"), new AccountId(1));
+        var after = new FakeAccount(new Money(500m, "TRY"), new AccountId(1));
 
         Assert.True(before.Equals(after));
     }
@@ -142,8 +142,8 @@ public class AccountTests
     [Fact]
     public void Equals_DifferentIdSameBalance_ReturnsFalse()
     {
-        var first = new FakeAccount(new Money(100m, "TRY"), 1);
-        var second = new FakeAccount(new Money(100m, "TRY"), 2);
+        var first = new FakeAccount(new Money(100m, "TRY"), new AccountId(1));
+        var second = new FakeAccount(new Money(100m, "TRY"), new AccountId(2));
 
         Assert.False(first.Equals(second));
     }
@@ -151,7 +151,7 @@ public class AccountTests
     [Fact]
     public void HashSet_AfterDeposit_StillContainsAccount()
     {
-        var account = new CurrentAccount(new Money(100m, "TRY"), 1);
+        var account = new CurrentAccount(new Money(100m, "TRY"), new AccountId(1));
         var set = new HashSet<Account> { account };
 
         account.Deposit(new Money(50m, "TRY"));

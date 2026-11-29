@@ -13,7 +13,7 @@ namespace Ledger.Domain
             _repo = repo;
         }
 
-        public void Transfer(int fromId, int toId, Money amount)
+        public void Transfer(AccountId fromId, AccountId toId, Money amount)
         {
             var from = _repo.GetById(fromId);
             var to = _repo.GetById(toId);
@@ -28,7 +28,7 @@ namespace Ledger.Domain
             to.Deposit(amount);
         }
 
-        public Result TryTransfer(int fromId, int toId, Money amount)
+        public Result TryTransfer(AccountId fromId, AccountId toId, Money amount)
         {
             Account from;
             Account to;

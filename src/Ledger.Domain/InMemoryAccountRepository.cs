@@ -13,12 +13,12 @@ namespace Ledger.Domain
             _accounts.Add(account);
         }
 
-        public Account GetById(int id)
+        public Account GetById(AccountId id)
         {
 
             foreach (var account in _accounts)
             {
-                if (account.Id == id)
+                if (account.Id.Equals(id))
                 {
                     return account;
                 }
