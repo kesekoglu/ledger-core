@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Ledger.Domain
 {
-    public abstract class Account
+    public abstract class Account : IEquatable<Account>
     {
         public AccountId Id { get; }
         public Money Balance { get; protected set; }
@@ -25,7 +25,7 @@ namespace Ledger.Domain
                 return false;
             }
 
-            if (Id.Equals(account.Id))
+            if (Id == account.Id)
             {
                 return true;
             }

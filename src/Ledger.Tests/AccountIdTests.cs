@@ -36,7 +36,6 @@ namespace Ledger.Tests
         [Fact]
         public void GetHashCode_SameValue_ReturnsSameHash()
         {
-            var set = new HashSet<AccountId>();
             var a = new AccountId(1);
             var b = new AccountId(1);
 
