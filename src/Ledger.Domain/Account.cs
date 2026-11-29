@@ -6,7 +6,7 @@ namespace Ledger.Domain
 {
     public abstract class Account
     {
-        public int Id { get; }
+        public AccountId Id { get; }
         public Money Balance { get; protected set; }
 
         public override bool Equals(object? obj)
@@ -25,7 +25,7 @@ namespace Ledger.Domain
                 return false;
             }
 
-            if (Id == account.Id)
+            if (Id.Equals(account.Id))
             {
                 return true;
             }
@@ -37,7 +37,7 @@ namespace Ledger.Domain
             return HashCode.Combine(Id);
         }
 
-        public Account(Money initialBalance, int id)
+        public Account(Money initialBalance, AccountId id)
         {
             Balance = initialBalance;
             Id = id;

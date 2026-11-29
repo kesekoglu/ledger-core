@@ -2,7 +2,7 @@
 {
     public class CurrentAccount : Account, IWithdrawable
     {
-        public CurrentAccount(Money initialBalance, int id) : base(initialBalance, id) { }
+        public CurrentAccount(Money initialBalance, AccountId id) : base(initialBalance, id) { }
 
         public void Withdraw(Money amount)
         {

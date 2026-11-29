@@ -11,11 +11,11 @@ namespace Ledger.Tests
         public void GetByID_ExistingId_ReturnsAccount()
         {
             var m1 = new Money(100m, "TRY");
-            var a1 = new FakeAccount(m1, 1);
+            var a1 = new FakeAccount(m1, new AccountId(1));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(a1);
 
-            var returnedAccount = repo.GetById(1);
+            var returnedAccount = repo.GetById(new AccountId(1));
 
             Assert.Equal(a1, returnedAccount);
         }
@@ -25,7 +25,7 @@ namespace Ledger.Tests
         {
             var repo = new InMemoryAccountRepository();
  
-            var ex = Assert.Throws<ArgumentException>(() => repo.GetById(99));
+            var ex = Assert.Throws<ArgumentException>(() => repo.GetById(new AccountId(99)));
 
             Assert.Equal("Account does not exist", ex.Message);
         }

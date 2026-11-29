@@ -12,8 +12,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new CurrentAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
@@ -32,8 +32,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new FakeAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new FakeAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
@@ -52,8 +52,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(200m, "TRY");
-            var from = new CurrentAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
@@ -72,13 +72,13 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new CurrentAccount(money, 1);
+            var from = new CurrentAccount(money, new AccountId(1));
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             var service = new TransferService(repo);
 
-            var ex = Assert.Throws<ArgumentException>(() => service.Transfer(from.Id, 99, transferAmount));
+            var ex = Assert.Throws<ArgumentException>(() => service.Transfer(from.Id, new AccountId(99), transferAmount));
 
             Assert.Equal("Account does not exist", ex.Message);
             Assert.Equal(100m, from.Balance.Amount);
@@ -87,8 +87,8 @@ namespace Ledger.Tests
         [Fact]
         public void Transfer_DifferentCurrency_Throws()
         {
-            var from = new CurrentAccount(new Money(100m, "TRY"), 1);
-            var to = new CurrentAccount(new Money(100m, "USD"), 2);
+            var from = new CurrentAccount(new Money(100m, "TRY"), new AccountId(1));
+            var to = new CurrentAccount(new Money(100m, "USD"), new AccountId(2));
             var transferAmount = new Money(30m, "TRY");
 
             var repo = new InMemoryAccountRepository();
@@ -106,8 +106,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new CurrentAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
@@ -123,8 +123,8 @@ namespace Ledger.Tests
         [Fact]
         public void TryTransfer_DifferentCurrency_ReturnsFailure()
         {
-            var from = new CurrentAccount(new Money(100m, "TRY"), 1);
-            var to = new CurrentAccount(new Money(100m, "USD"), 2);
+            var from = new CurrentAccount(new Money(100m, "TRY"), new AccountId(1));
+            var to = new CurrentAccount(new Money(100m, "USD"), new AccountId(2));
             var transferAmount = new Money(30m, "TRY");
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
@@ -143,8 +143,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new FakeAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new FakeAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
@@ -162,8 +162,8 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(200m, "TRY");
-            var from = new CurrentAccount(money, 1);
-            var to = new CurrentAccount(money, 2);
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
@@ -181,12 +181,12 @@ namespace Ledger.Tests
         {
             var money = new Money(100m, "TRY");
             var transferAmount = new Money(30m, "TRY");
-            var from = new CurrentAccount(money, 1);
+            var from = new CurrentAccount(money, new AccountId(1));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             var service = new TransferService(repo);
 
-            var result = service.TryTransfer(from.Id, 99, transferAmount);
+            var result = service.TryTransfer(from.Id, new AccountId(99), transferAmount);
 
             Assert.False(result.IsSuccess);
             Assert.Equal("Account does not exist", result.Error);
