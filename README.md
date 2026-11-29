@@ -16,7 +16,7 @@ money, accounts and transfers between accounts.
 - `Ledger.Domain`: domain model and services, no external packages.
 - `Ledger.App`: console app; composition root that wires the system clock, the in-memory
   repository and the transfer service.
-- `Ledger.Tests`: 39 xUnit tests, including failure cases.
+- `Ledger.Tests`: xUnit tests, including failure cases.
 
 ## Design decisions
 - [ADR-002: Split withdraw into IWithdrawable](docs/adr/002-split-withdraw-isp.md)
