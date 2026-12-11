@@ -25,5 +25,17 @@ namespace Ledger.Domain
             }
             throw new ArgumentException("Account does not exist");
         }
+
+        public Result<Account> TryGetById(AccountId id)
+        {
+            foreach (var account in _accounts)
+            {
+                if (account.Id.Equals(id))
+                {
+                    return new Result<Account>(true,"",account);
+                }
+            }
+            return new Result<Account>(false,"Account does not exist",null);
+        }
     }
 }

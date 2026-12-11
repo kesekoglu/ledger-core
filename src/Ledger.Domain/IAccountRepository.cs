@@ -9,5 +9,7 @@ namespace Ledger.Domain
         void AddAccount(Account account);
 
         Account GetById(AccountId id);
+
+        Result<Account> TryGetById(AccountId id);
     }
 }

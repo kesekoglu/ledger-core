@@ -24,10 +24,36 @@ namespace Ledger.Tests
         public void GetById_UnknownId_ThrowsArgumentException()
         {
             var repo = new InMemoryAccountRepository();
- 
+
             var ex = Assert.Throws<ArgumentException>(() => repo.GetById(new AccountId(99)));
 
             Assert.Equal("Account does not exist", ex.Message);
         }
+
+        [Fact]
+        public void TryGetById_ExistingId_ReturnsSuccessWithAccount()
+        {
+            var account = new FakeAccount(new Money(100m, "TRY"), new AccountId(1));
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(account);
+
+            var result = repo.TryGetById(new AccountId(1));
+
+            Assert.True (result.IsSuccess);
+            Assert.Equal(account, result.Value);
+        }
+
+        [Fact]
+        public void TryGetById_UnknownId_ReturnsFailure()
+        {
+            var repo = new InMemoryAccountRepository();
+
+            var result = repo.TryGetById (new AccountId(99));
+
+            Assert.False(result.IsSuccess);
+            Assert.Equal("Account does not exist", result.Error);
+            Assert.Null (result.Value);
+        }
+
     }
 }

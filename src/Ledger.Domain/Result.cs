@@ -20,9 +20,9 @@ namespace Ledger.Domain
         public bool IsSuccess { get; }
         public string Error { get; }
 
-        public T Value { get; }
+        public T? Value { get; }
 
-        public Result(bool isSuccess, string error, T value)
+        public Result(bool isSuccess, string error, T? value)
         {
             IsSuccess = isSuccess;
             Error = error;
