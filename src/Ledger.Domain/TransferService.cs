@@ -33,15 +33,13 @@ namespace Ledger.Domain
             Account from;
             Account to;
 
-            try
-            {
-                from = _repo.GetById(fromId);
-                to = _repo.GetById(toId);
-            }
-            catch (ArgumentException ex)
-            {
-                return new Result(false, ex.Message);
-            }
+            Result<Account> fromResult = _repo.TryGetById(fromId);
+            if (!fromResult.IsSuccess) return new Result(false, fromResult.Error);
+            from = fromResult.Value!;
+
+            Result<Account> toResult = _repo.TryGetById(toId);
+            if(!toResult.IsSuccess) return new Result(false, toResult.Error);
+            to = toResult.Value!;
 
             if (from.Balance.Currency != amount.Currency || amount.Currency != to.Balance.Currency)
             {

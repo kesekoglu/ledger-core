@@ -85,6 +85,23 @@ namespace Ledger.Tests
         }
 
         [Fact]
+        public void Transfer_UnknownFromAccount_Throws()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(30m, "TRY");
+            var to = new CurrentAccount(money, new AccountId(1));
+
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(to);
+            var service = new TransferService(repo);
+
+            var ex = Assert.Throws<ArgumentException>(() => service.Transfer(new AccountId(99), to.Id, transferAmount));
+
+            Assert.Equal("Account does not exist", ex.Message);
+            Assert.Equal(100m, to.Balance.Amount);
+        }
+
+        [Fact]
         public void Transfer_DifferentCurrency_Throws()
         {
             var from = new CurrentAccount(new Money(100m, "TRY"), new AccountId(1));
@@ -96,7 +113,7 @@ namespace Ledger.Tests
             repo.AddAccount(to);
             var service = new TransferService(repo);
 
-            Assert.Throws <CurrencyMismatchException> (() => service.Transfer(from.Id, to.Id, transferAmount));
+            Assert.Throws<CurrencyMismatchException>(() => service.Transfer(from.Id, to.Id, transferAmount));
 
             Assert.Equal(100m, from.Balance.Amount);
         }
@@ -191,6 +208,23 @@ namespace Ledger.Tests
             Assert.False(result.IsSuccess);
             Assert.Equal("Account does not exist", result.Error);
             Assert.Equal(100m, from.Balance.Amount);
+        }
+
+        [Fact]
+        public void TryTransfer_UnknownFromAccount_ReturnsFailure()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(30m, "TRY");
+            var to = new CurrentAccount(money, new AccountId(1));
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(to);
+            var service = new TransferService(repo);
+
+            var result = service.TryTransfer(new AccountId(99), to.Id, transferAmount);
+
+            Assert.False(result.IsSuccess);
+            Assert.Equal("Account does not exist", result.Error);
+            Assert.Equal(100m, to.Balance.Amount);
         }
     }
 }
