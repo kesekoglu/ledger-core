@@ -11,5 +11,7 @@ namespace Ledger.Domain
         Account GetById(AccountId id);
 
         Result<Account> TryGetById(AccountId id);
+
+        IReadOnlyCollection<Account> GetAll();
     }
 }

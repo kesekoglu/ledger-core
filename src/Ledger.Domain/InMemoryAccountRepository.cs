@@ -27,5 +27,10 @@ namespace Ledger.Domain
             }
             return new Result<Account>(false, "Account does not exist", null);
         }
+
+        public IReadOnlyCollection<Account> GetAll()
+        {
+            return _accounts.Values;
+        }
     }
 }
