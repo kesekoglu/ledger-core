@@ -6,36 +6,26 @@ namespace Ledger.Domain
 {
     public class InMemoryAccountRepository : IAccountRepository
     {
-        private List<Account> _accounts = new List<Account>();
+        private Dictionary<AccountId, Account> _accounts = new Dictionary<AccountId, Account>();
 
         public void AddAccount(Account account)
         {
-            _accounts.Add(account);
+            _accounts.Add(account.Id, account);
         }
 
         public Account GetById(AccountId id)
         {
-
-            foreach (var account in _accounts)
-            {
-                if (account.Id.Equals(id))
-                {
-                    return account;
-                }
-            }
+            if (_accounts.TryGetValue(id, out var account)) return account;
             throw new ArgumentException("Account does not exist");
         }
 
         public Result<Account> TryGetById(AccountId id)
         {
-            foreach (var account in _accounts)
+            if (_accounts.TryGetValue(id, out var account))
             {
-                if (account.Id.Equals(id))
-                {
-                    return new Result<Account>(true,"",account);
-                }
+                return new Result<Account>(true, "", account);
             }
-            return new Result<Account>(false,"Account does not exist",null);
+            return new Result<Account>(false, "Account does not exist", null);
         }
     }
 }
