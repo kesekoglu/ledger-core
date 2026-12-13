@@ -54,6 +54,39 @@ namespace Ledger.Tests
             Assert.Equal("Account does not exist", result.Error);
             Assert.Null (result.Value);
         }
+        [Fact]
+        public void AddAccount_DuplicateId_ThrowsArgumentException()
+        {
+            var repo = new InMemoryAccountRepository();
+            var a1 = new FakeAccount(new Money(100m, "TRY"), new AccountId(1));
+            var a2 = new FakeAccount(new Money(500m, "TRY"), new AccountId(1));
+            repo.AddAccount(a1);
 
+            Assert.Throws<ArgumentException>(() => repo.AddAccount(a2));
+        }
+        [Fact]
+        public void GetAll_TwoAccounts_ReturnsBoth()
+        {
+            var repo = new InMemoryAccountRepository();
+            var a1 = new FakeAccount(new Money(100m, "TRY"), new AccountId(1));
+            var a2 = new FakeAccount(new Money(500m, "TRY"), new AccountId(2));
+            repo.AddAccount(a1);
+            repo.AddAccount(a2);
+
+            var all = repo.GetAll();
+
+            Assert.Equal(2, all.Count);
+            Assert.Contains(a1, all);
+            Assert.Contains(a2, all);
+        }
+        [Fact]
+        public void GetAll_EmptyRepository_ReturnsEmpty()
+        {
+            var repo = new InMemoryAccountRepository();
+
+            var all = repo.GetAll();
+
+            Assert.Empty(all);
+        }
     }
 }
