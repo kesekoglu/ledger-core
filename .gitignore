@@ -80,3 +80,6 @@ artifacts/
 !.vscode/launch.json
 !.vscode/extensions.json
 *.code-workspace
+
+# Custom / Project-specific files
+audit.txt
