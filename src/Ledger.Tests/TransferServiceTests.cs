@@ -19,12 +19,70 @@ namespace Ledger.Tests
             repo.AddAccount(from);
             repo.AddAccount(to);
 
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             service.Transfer(from.Id, to.Id, transferAmount);
 
             Assert.Equal(130m, to.Balance.Amount);
             Assert.Equal(70m, from.Balance.Amount);
+        }
+
+        [Fact]
+        public void Transfer_Success_WritesOneAuditLine()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(30m, "TRY");
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
+
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(from);
+            repo.AddAccount(to);
+
+            var auditLog = new FakeAuditLog();
+            var service = new TransferService(repo, auditLog);
+
+            service.Transfer(from.Id, to.Id, transferAmount);
+
+            Assert.Single(auditLog.Lines);
+            Assert.Equal("1 -> 2: 30 TRY", auditLog.Lines[0]);
+        }
+
+        [Fact]
+        public void TryTransfer_Success_WritesOneAuditLine()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(30m, "TRY");
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(from);
+            repo.AddAccount(to);
+            var auditLog = new FakeAuditLog();
+            var service = new TransferService(repo, auditLog);
+
+            service.TryTransfer(from.Id, to.Id, transferAmount);
+
+            Assert.Single(auditLog.Lines);
+            Assert.Equal("1 -> 2: 30 TRY", auditLog.Lines[0]);
+        }
+
+        [Fact]
+        public void TryTransfer_InsufficientBalance_WritesNoAuditLine()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(200m, "TRY");
+            var from = new CurrentAccount(money, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(from);
+            repo.AddAccount(to);
+            var auditLog = new FakeAuditLog();
+            var service = new TransferService(repo, auditLog);
+
+            service.TryTransfer(from.Id, to.Id, transferAmount);
+
+            Assert.Empty(auditLog.Lines);
         }
 
         [Fact]
@@ -39,7 +97,7 @@ namespace Ledger.Tests
             repo.AddAccount(from);
             repo.AddAccount(to);
 
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var ex = Assert.Throws<ArgumentException>(() => service.Transfer(from.Id, to.Id, transferAmount));
 
@@ -58,7 +116,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var ex = Assert.Throws<ArgumentException>(() => service.Transfer(from.Id, to.Id, transferAmount));
 
@@ -76,7 +134,7 @@ namespace Ledger.Tests
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var ex = Assert.Throws<ArgumentException>(() => service.Transfer(from.Id, new AccountId(99), transferAmount));
 
@@ -93,7 +151,7 @@ namespace Ledger.Tests
 
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var ex = Assert.Throws<ArgumentException>(() => service.Transfer(new AccountId(99), to.Id, transferAmount));
 
@@ -111,7 +169,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             Assert.Throws<CurrencyMismatchException>(() => service.Transfer(from.Id, to.Id, transferAmount));
 
@@ -128,7 +186,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(from.Id, to.Id, transferAmount);
 
@@ -146,7 +204,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(from.Id, to.Id, transferAmount);
 
@@ -165,7 +223,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(from.Id, to.Id, transferAmount);
 
@@ -184,7 +242,7 @@ namespace Ledger.Tests
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(from.Id, to.Id, transferAmount);
 
@@ -201,7 +259,7 @@ namespace Ledger.Tests
             var from = new CurrentAccount(money, new AccountId(1));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(from);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(from.Id, new AccountId(99), transferAmount);
 
@@ -218,7 +276,7 @@ namespace Ledger.Tests
             var to = new CurrentAccount(money, new AccountId(1));
             var repo = new InMemoryAccountRepository();
             repo.AddAccount(to);
-            var service = new TransferService(repo);
+            var service = new TransferService(repo, new FakeAuditLog());
 
             var result = service.TryTransfer(new AccountId(99), to.Id, transferAmount);
 

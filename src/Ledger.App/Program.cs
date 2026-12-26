@@ -13,7 +13,9 @@ var fixedDepositAccount = new FixedDepositAccount(initialBalance, maturityDate, 
 repo.AddAccount(currentAccount);
 repo.AddAccount(fixedDepositAccount);
 
-var service = new TransferService(repo);
+using var auditLog = new FileAuditLog("audit.txt");
+
+var service = new TransferService(repo, auditLog);
 
 service.Transfer(fixedDepositAccount.Id, currentAccount.Id, transferAmount);
 
