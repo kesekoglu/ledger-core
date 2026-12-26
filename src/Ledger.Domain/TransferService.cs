@@ -7,10 +7,12 @@ namespace Ledger.Domain
     public class TransferService
     {
         IAccountRepository _repo;
+        IAuditLog _auditLog;
 
-        public TransferService(IAccountRepository repo)
+        public TransferService(IAccountRepository repo, IAuditLog auditLog)
         {
             _repo = repo;
+            _auditLog = auditLog;
         }
 
         public void Transfer(AccountId fromId, AccountId toId, Money amount)
@@ -26,6 +28,7 @@ namespace Ledger.Domain
             if (from is IWithdrawable w) w.Withdraw(amount);
             else throw new ArgumentException("Can't withdraw from this account");
             to.Deposit(amount);
+            _auditLog.Write($"{from.Id.Value} -> {to.Id.Value}: {amount.Amount} {amount.Currency}");
         }
 
         public Result TryTransfer(AccountId fromId, AccountId toId, Money amount)
@@ -51,6 +54,7 @@ namespace Ledger.Domain
                 if(from.Balance.Amount < amount.Amount) return new Result(false,"Don't have enough money");
                 w.Withdraw(amount);
                 to.Deposit(amount);
+                _auditLog.Write($"{from.Id.Value} -> {to.Id.Value}: {amount.Amount} {amount.Currency}");
                 return new Result(true, "");
             }
             else
