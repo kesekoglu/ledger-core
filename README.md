@@ -1,4 +1,4 @@
-# Ledger Core
+ # Ledger Core
 
 A small banking ledger in C# / .NET 10. Portfolio project focused on OOP, SOLID and unit testing:
 money, accounts and transfers between accounts.
@@ -11,6 +11,9 @@ money, accounts and transfers between accounts.
 - `TransferService`: moves money between accounts found through `IAccountRepository`.
   `Transfer` throws on failure; `TryTransfer` returns a `Result`.
 - Fee policies: `IFeePolicy` with flat and percentage implementations.
+- `InMemoryAccountRepository`: stores accounts by Id; adding a duplicate Id throws `ArgumentException`.
+- Audit log: each successful transfer writes one line through `IAuditLog`.
+  `FileAuditLog` appends it to `audit.txt`.
 
 ## Projects
 - `Ledger.Domain`: domain model and services, no external packages.
@@ -28,9 +31,8 @@ money, accounts and transfers between accounts.
     dotnet run --project src/Ledger.App
 
 ## Known limitations
-- Data lives only in memory (`InMemoryAccountRepository`); everything is lost when the app stops.
-- The repository does not reject duplicate Ids: two accounts with the same `Id` can be added,
-  and `GetById` returns the first one.
+- Accounts live only in memory (`InMemoryAccountRepository`) and are lost when the app stops.
+- Audit lines are buffered until `FileAuditLog` is disposed, so a crash or power cut can lose them.
 
 ## Tech
 C# 14 / .NET 10, xUnit
