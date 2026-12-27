@@ -49,10 +49,17 @@ namespace Ledger.Domain
                 return new Result(false, "Cannot add different currencies");
             }
 
-            if(from is IWithdrawable w)
+            if (from is IWithdrawable w)
             {
-                if(from.Balance.Amount < amount.Amount) return new Result(false,"Don't have enough money");
-                w.Withdraw(amount);
+                if (from.Balance.Amount < amount.Amount) return new Result(false, "Don't have enough money");
+                try
+                {
+                    w.Withdraw(amount);
+                }
+                catch (ArgumentException ex)
+                {
+                    return new Result(false, ex.Message);
+                }
                 to.Deposit(amount);
                 _auditLog.Write($"{from.Id.Value} -> {to.Id.Value}: {amount.Amount} {amount.Currency}");
                 return new Result(true, "");
