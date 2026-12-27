@@ -252,6 +252,26 @@ namespace Ledger.Tests
         }
 
         [Fact]
+        public void TryTransfer_BeforeMaturity_ReturnsFailure()
+        {
+            var money = new Money(100m, "TRY");
+            var transferAmount = new Money(30m, "TRY");
+            var clock = new FakeClock(new DateTime(2025, 1, 1));
+            var from = new FixedDepositAccount(money, new DateTime(2026, 1, 1), clock, new AccountId(1));
+            var to = new CurrentAccount(money, new AccountId(2));
+            var repo = new InMemoryAccountRepository();
+            repo.AddAccount(from);
+            repo.AddAccount(to);
+            var service = new TransferService(repo, new FakeAuditLog());
+
+            var result = service.TryTransfer(from.Id, to.Id, transferAmount);
+
+            Assert.False(result.IsSuccess);
+            Assert.Equal("Can't draw money before Maturity Date", result.Error);
+            Assert.Equal(100m, from.Balance.Amount);
+        }
+
+        [Fact]
         public void TryTransfer_UnknownToAccount_ReturnsFailure()
         {
             var money = new Money(100m, "TRY");
